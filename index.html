@@ -159,36 +159,36 @@
 
 <script>
 const PAO = [
-  { num: "00", person: "James Bond", action: "Shooting", object: "Pistol", comment: "Picture the double-O barrels as Bond fires.", yt: "https://www.youtube.com/watch?v=6kw1UVovByw" },
-  { num: "01", person: "Mickey Mouse", action: "Waving", object: "White glove", comment: "One ear + head = Mickey waving.", yt: "https://www.youtube.com/watch?v=LfFsXznB2UI" },
-  { num: "02", person: "Batman", action: "Throwing", object: "Batarang", comment: "The 2 curves exactly like the Batarang in flight.", yt: "https://www.youtube.com/watch?v=_PZpmTj1Q8Q" },
-  { num: "03", person: "Donald Duck", action: "Quacking", object: "Sailor hat", comment: "Three fingers + sailor hat as he quacks.", yt: "https://www.youtube.com/watch?v=mxeSkKHjSsI" },
-  { num: "04", person: "Iron Man", action: "Firing", object: "Repulsor beam", comment: "Four fingers + thumb as the repulsor fires.", yt: "https://www.youtube.com/watch?v=8ugaeA-nMTc" },
-  { num: "05", person: "Harry Potter", action: "Casting", object: "Magic wand", comment: "Five-pointed star sparks from the wand.", yt: "https://www.youtube.com/watch?v=l91Km49W9qI" },
-  { num: "06", person: "Spider-Man", action: "Slinging", object: "Web", comment: "Six legs as he slings the web.", yt: "https://www.youtube.com/watch?v=JfVOs4VSpmA" },
-  { num: "07", person: "Cristiano Ronaldo", action: "Kicking", object: "Football", comment: "CR7 kicking the ball.", yt: "https://www.youtube.com/watch?v=yC30rfjXw9g" },
-  { num: "08", person: "Elsa", action: "Freezing", object: "Snowflake", comment: "Two stacked snowballs form the 8 as she freezes.", yt: "https://www.youtube.com/watch?v=TbQm5doF_Uc" },
-  { num: "09", person: "Superman", action: "Lifting", object: "Locomotive", comment: "Bent arm (9) as he lifts the train.", yt: "https://www.youtube.com/watch?v=T6DJcgm3wNY" },
-  { num: "10", person: "Plumber in red cap", action: "Jumping", object: "Gold coin", comment: "Red-capped plumber leaps and snatches the round coin.", yt: "https://www.youtube.com/watch?v=TnGl01FkMMo" },
-  { num: "11", person: "Eleven", action: "Levitating", object: "Waffle", comment: "Eleven floats the waffle — number is in her name.", yt: "https://www.youtube.com/watch?v=b9EkMc79ZSU" },
-  { num: "12", person: "Sonic the Hedgehog", action: "Spinning", object: "Ring", comment: "Spins then dashes through the golden ring.", yt: "https://www.youtube.com/watch?v=szby7ZHLnkA" },
-  { num: "13", person: "Master Chief", action: "Blasting", object: "Plasma rifle", comment: "Stands tall and fires a three-burst shot.", yt: "https://www.youtube.com/watch?v=PyMlV5_HRWk" },
-  { num: "14", person: "Gandalf", action: "Wielding", object: "Staff", comment: "Plants staff and four sparks fly.", yt: "https://www.youtube.com/watch?v=3bReJswiMGM" },
-  { num: "15", person: "Wolverine", action: "Extending", object: "Claws", comment: "One hand shoots out, five claws fully extend.", yt: "https://www.youtube.com/watch?v=Div0iP65aZo" },
-  { num: "16", person: "SpongeBob SquarePants", action: "Flipping", object: "Krabby Patty", comment: "Flips the perfectly square six-sided patty.", yt: "https://www.youtube.com/watch?v=gQPQdFYecDw" },
-  { num: "17", person: "Darth Vader", action: "Choking", object: "Helmet", comment: "Raises one hand while seven-vented helmet glows.", yt: "https://www.youtube.com/watch?v=G0UHmCtnWng" },
-  { num: "18", person: "Wonder Woman", action: "Deflecting", object: "Bracelets", comment: "Crosses arms and bracelets lock into an 8.", yt: "https://www.youtube.com/watch?v=1Q8fG0TtVAY" },
-  { num: "19", person: "The Flash", action: "Sprinting", object: "Lightning bolt", comment: "Runs upright trailing a lightning bolt like a 9.", yt: "https://www.youtube.com/watch?v=9vwaD9cHLNw" },
-  { num: "20", person: "Captain Nemo", action: "Diving", object: "Nautilus submarine", comment: "Picture Nemo diving the Nautilus 20,000 leagues down.", yt: "https://www.youtube.com/watch?v=E8EONmhmCKU" },
-  { num: "21", person: "Adele", action: "Belting", object: "Microphone", comment: "Picture Adele belting into the microphone from 21.", yt: "https://www.youtube.com/watch?v=rYEDA3JcQqw" },
-  { num: "22", person: "Taylor Swift", action: "Twirling", object: "Sequin dress", comment: "Picture her twirling in a sequin dress to “22.”", yt: "https://www.youtube.com/watch?v=AgFeZr5ptV8" },
-  { num: "23", person: "Michael Jordan", action: "Dunking", object: "Basketball", comment: "Picture #23 flying for a dunk.", yt: "https://www.youtube.com/watch?v=NlwUFA5Sric" },
-  { num: "24", person: "Jack Bauer", action: "Defusing", object: "Ticking bomb", comment: "Picture Bauer defusing the ticking bomb as the clock hits 24.", yt: "https://www.youtube.com/watch?v=nUA5h9U-eAY" },
-  { num: "25", person: "Scrooge McDuck", action: "Polishing", object: "Lucky dime", comment: "Picture Scrooge polishing his lucky dime till it shines.", yt: "https://www.youtube.com/watch?v=wJNdCFptI6k" },
-  { num: "26", person: "Big Bird", action: "Spelling", object: "Alphabet chart", comment: "Picture Big Bird spelling down the 26-letter chart.", yt: "https://www.youtube.com/watch?v=qTvhKZHAP8U" },
-  { num: "27", person: "Jimi Hendrix", action: "Shredding", object: "Electric guitar", comment: "Picture Hendrix shredding his electric guitar at 27.", yt: "https://www.youtube.com/watch?v=7_K82x5w6P0" },
-  { num: "28", person: "Neil Armstrong", action: "Landing", object: "Moon flag", comment: "Picture Armstrong planting the flag after landing on the moon.", yt: "https://www.youtube.com/watch?v=t-Sm4kTUGCc" },
-  { num: "29", person: "Kermit the Frog", action: "Leaping", object: "Lily pad", comment: "Picture Kermit leaping pad to pad on 2/29.", yt: "https://www.youtube.com/watch?v=5zaQgbACc1E" }
+  { num: "00", person: "James Bond", action: "Shooting", object: "Pistol", comment: "Picture the double-O barrels as Bond fires.", yt: "https://www.youtube.com/watch?v=6kw1UVovByw", media: "PAO/00.mp4", type: "video" },
+  { num: "01", person: "Mickey Mouse", action: "Waving", object: "White glove", comment: "One ear + head = Mickey waving.", yt: "https://www.youtube.com/watch?v=LfFsXznB2UI", media: "PAO/01.mp4", type: "video" },
+  { num: "02", person: "Batman", action: "Throwing", object: "Batarang", comment: "The 2 curves exactly like the Batarang in flight.", yt: "https://www.youtube.com/watch?v=_PZpmTj1Q8Q", media: "PAO/02.mp4", type: "video" },
+  { num: "03", person: "Donald Duck", action: "Quacking", object: "Sailor hat", comment: "Three fingers + sailor hat as he quacks.", yt: "https://www.youtube.com/watch?v=mxeSkKHjSsI", media: "PAO/03.mp4", type: "video" },
+  { num: "04", person: "Iron Man", action: "Firing", object: "Repulsor beam", comment: "Four fingers + thumb as the repulsor fires.", yt: "https://www.youtube.com/watch?v=8ugaeA-nMTc", media: "PAO/04.mp4", type: "video" },
+  { num: "05", person: "Harry Potter", action: "Casting", object: "Magic wand", comment: "Five-pointed star sparks from the wand.", yt: "https://www.youtube.com/watch?v=l91Km49W9qI", media: "PAO/05.mp4", type: "video" },
+  { num: "06", person: "Spider-Man", action: "Slinging", object: "Web", comment: "Six legs as he slings the web.", yt: "https://www.youtube.com/watch?v=JfVOs4VSpmA", media: "PAO/06.mp4", type: "video" },
+  { num: "07", person: "Cristiano Ronaldo", action: "Kicking", object: "Football", comment: "CR7 kicking the ball.", yt: "https://www.youtube.com/watch?v=yC30rfjXw9g", media: "PAO/07.mp4", type: "video" },
+  { num: "08", person: "Elsa", action: "Freezing", object: "Snowflake", comment: "Two stacked snowballs form the 8 as she freezes.", yt: "https://www.youtube.com/watch?v=TbQm5doF_Uc", media: "PAO/08.mp4", type: "video" },
+  { num: "09", person: "Superman", action: "Lifting", object: "Locomotive", comment: "Bent arm (9) as he lifts the train.", yt: "https://www.youtube.com/watch?v=T6DJcgm3wNY", media: "PAO/09.mp4", type: "video" },
+  { num: "10", person: "Plumber in red cap", action: "Jumping", object: "Gold coin", comment: "Red-capped plumber leaps and snatches the round coin.", yt: "https://www.youtube.com/watch?v=TnGl01FkMMo", media: "PAO/10.png", type: "image" },
+  { num: "11", person: "Eleven", action: "Levitating", object: "Waffle", comment: "Eleven floats the waffle — number is in her name.", yt: "https://www.youtube.com/watch?v=b9EkMc79ZSU", media: "PAO/11.mp4", type: "video" },
+  { num: "12", person: "Sonic the Hedgehog", action: "Spinning", object: "Ring", comment: "Spins then dashes through the golden ring.", yt: "https://www.youtube.com/watch?v=szby7ZHLnkA", media: "PAO/12.mp4", type: "video" },
+  { num: "13", person: "Master Chief", action: "Blasting", object: "Plasma rifle", comment: "Stands tall and fires a three-burst shot.", yt: "https://www.youtube.com/watch?v=PyMlV5_HRWk", media: "PAO/13.mp4", type: "video" },
+  { num: "14", person: "Gandalf", action: "Wielding", object: "Staff", comment: "Plants staff and four sparks fly.", yt: "https://www.youtube.com/watch?v=3bReJswiMGM", media: "PAO/14.mp4", type: "video" },
+  { num: "15", person: "Wolverine", action: "Extending", object: "Claws", comment: "One hand shoots out, five claws fully extend.", yt: "https://www.youtube.com/watch?v=Div0iP65aZo", media: "PAO/15.mp4", type: "video" },
+  { num: "16", person: "SpongeBob SquarePants", action: "Flipping", object: "Krabby Patty", comment: "Flips the perfectly square six-sided patty.", yt: "https://www.youtube.com/watch?v=gQPQdFYecDw", media: "PAO/16.mp4", type: "video" },
+  { num: "17", person: "Darth Vader", action: "Choking", object: "Helmet", comment: "Raises one hand while seven-vented helmet glows.", yt: "https://www.youtube.com/watch?v=G0UHmCtnWng", media: "PAO/17.mp4", type: "video" },
+  { num: "18", person: "Wonder Woman", action: "Deflecting", object: "Bracelets", comment: "Crosses arms and bracelets lock into an 8.", yt: "https://www.youtube.com/watch?v=1Q8fG0TtVAY", media: "PAO/18.mp4", type: "video" },
+  { num: "19", person: "The Flash", action: "Sprinting", object: "Lightning bolt", comment: "Runs upright trailing a lightning bolt like a 9.", yt: "https://www.youtube.com/watch?v=9vwaD9cHLNw", media: "PAO/19.mp4", type: "video" },
+  { num: "20", person: "Captain Nemo", action: "Diving", object: "Nautilus submarine", comment: "Picture Nemo diving the Nautilus 20,000 leagues down.", yt: "https://www.youtube.com/watch?v=E8EONmhmCKU", media: "PAO/20.jpg", type: "image" },
+  { num: "21", person: "Adele", action: "Belting", object: "Microphone", comment: "Picture Adele belting into the microphone from 21.", yt: "https://www.youtube.com/watch?v=rYEDA3JcQqw", media: "PAO/21.jpg", type: "image" },
+  { num: "22", person: "Taylor Swift", action: "Twirling", object: "Sequin dress", comment: "Picture her twirling in a sequin dress to “22.”", yt: "https://www.youtube.com/watch?v=AgFeZr5ptV8", media: "PAO/22.jpg", type: "image" },
+  { num: "23", person: "Michael Jordan", action: "Dunking", object: "Basketball", comment: "Picture #23 flying for a dunk.", yt: "https://www.youtube.com/watch?v=NlwUFA5Sric", media: "PAO/23.jpg", type: "image" },
+  { num: "24", person: "Jack Bauer", action: "Defusing", object: "Ticking bomb", comment: "Picture Bauer defusing the ticking bomb as the clock hits 24.", yt: "https://www.youtube.com/watch?v=nUA5h9U-eAY", media: "PAO/24.jpg", type: "image" },
+  { num: "25", person: "Scrooge McDuck", action: "Polishing", object: "Lucky dime", comment: "Picture Scrooge polishing his lucky dime till it shines.", yt: "https://www.youtube.com/watch?v=wJNdCFptI6k", media: "PAO/25.jpg", type: "image" },
+  { num: "26", person: "Big Bird", action: "Spelling", object: "Alphabet chart", comment: "Picture Big Bird spelling down the 26-letter chart.", yt: "https://www.youtube.com/watch?v=qTvhKZHAP8U", media: "PAO/26.jpg", type: "image" },
+  { num: "27", person: "Jimi Hendrix", action: "Shredding", object: "Electric guitar", comment: "Picture Hendrix shredding his electric guitar at 27.", yt: "https://www.youtube.com/watch?v=7_K82x5w6P0", media: "PAO/27.jpg", type: "image" },
+  { num: "28", person: "Neil Armstrong", action: "Landing", object: "Moon flag", comment: "Picture Armstrong planting the flag after landing on the moon.", yt: "https://www.youtube.com/watch?v=t-Sm4kTUGCc", media: "PAO/28.jpg", type: "image" },
+  { num: "29", person: "Kermit the Frog", action: "Leaping", object: "Lily pad", comment: "Picture Kermit leaping pad to pad on 2/29.", yt: "https://www.youtube.com/watch?v=5zaQgbACc1E", media: "PAO/29.jpg", type: "image" }
 ];
 
 let state = {
@@ -239,15 +239,24 @@ function confetti() {
 
 function renderFlash() {
   const item = state.current;
+  let mediaHtml = "";
+  if (item.media) {
+    if (item.type === "video") {
+      mediaHtml = `<video controls playsinline style="width:100%;max-height:280px;border-radius:12px;margin:10px 0;background:#000" src="${item.media}"></video>`;
+    } else {
+      mediaHtml = `<img src="${item.media}" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:10px 0;background:#000" alt="${item.person}">`;
+    }
+  }
   app.innerHTML = `
     <div class="card">
       <div class="number">${item.num}</div>
       ${state.revealed ? `
+        ${mediaHtml}
         <div class="pao-item"><strong>Person:</strong> ${item.person}</div>
         <div class="pao-item"><strong>Action:</strong> ${item.action}</div>
         <div class="pao-item"><strong>Object:</strong> ${item.object}</div>
         <div class="comment">${item.comment}</div>
-        ${item.yt ? `<p><a href="${item.yt}" target="_blank">Watch clip</a></p>` : ""}
+        ${item.yt ? `<p><a href="${item.yt}" target="_blank">Watch original clip</a></p>` : ""}
       ` : `<p style="font-size:1.3rem;color:var(--muted)">Recall the Person · Action · Object</p>`}
       <div class="actions">
         ${!state.revealed ? `<button class="btn-primary" onclick="reveal()">Reveal</button>` : `
@@ -351,6 +360,7 @@ function renderList() {
       ${PAO.map(item => `
         <div style="margin:12px 0;padding:10px;background:#252540;border-radius:10px">
           <strong style="color:var(--accent3);font-size:1.3rem">${item.num}</strong>
+          ${item.media ? (item.type === "video" ? `<video controls playsinline muted style="width:100%;max-height:160px;border-radius:8px;margin:8px 0" src="${item.media}"></video>` : `<img src="${item.media}" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin:8px 0" alt="">`) : ""}
           <div>${item.person} · ${item.action} · ${item.object}</div>
           <div class="comment">${item.comment}</div>
         </div>
