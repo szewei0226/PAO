@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAO Memory Playground 🎮</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --accent: #ff6b9d;
+    --accent2: #4ecdc4;
+    --accent3: #ffe66d;
+    --text: #f0f0f0;
+    --muted: #a0a0b0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 2.2rem;
+    margin: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin: 12px 0;
+    font-size: 1.1rem;
+  }
+  .stat { background: var(--card); padding: 8px 16px; border-radius: 20px; }
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  button {
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid transparent;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover, button.active {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .number {
+    font-size: 5rem;
+    font-weight: 800;
+    margin: 10px 0;
+    color: var(--accent3);
+  }
+  .pao-item {
+    font-size: 1.4rem;
+    margin: 8px 0;
+  }
+  .pao-item strong { color: var(--accent2); }
+  .comment {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-top: 12px;
+    font-style: italic;
+  }
+  .actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary { background: var(--accent); color: #000; font-weight: 600; }
+  .btn-secondary { background: var(--accent2); color: #000; font-weight: 600; }
+  .hidden { display: none; }
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .choice {
+    padding: 12px;
+    border-radius: 12px;
+    background: #252540;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .choice:hover { background: #303055; }
+  .choice.correct { background: #2ecc71; color: #000; }
+  .choice.wrong { background: #e74c3c; color: #fff; }
+  .confetti {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+  }
+  footer {
+    margin-top: 30px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  a { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PAO Memory Playground</h1>
+  <p>Train your 00–29 list — make it stick!</p>
+  <div class="stats">
+    <div class="stat">Streak: <span id="streak">0</span> 🔥</div>
+    <div class="stat">Score: <span id="score">0</span></div>
+    <div class="stat">Practiced: <span id="practiced">0</span></div>
+  </div>
+</header>
+
+<div class="modes">
+  <button class="active" data-mode="flash">Flashcards</button>
+  <button data-mode="quiz">Quick Quiz</button>
+  <button data-mode="scene">Scene Builder</button>
+  <button data-mode="list">My List</button>
+</div>
+
+<main id="app"></main>
+
+<footer>
+  Built for your PAO list · Hosted on GitHub Pages · Data stays in your browser
+</footer>
+
+<script>
+const PAO = [
+  { num: "00", person: "James Bond", action: "Shooting", object: "Pistol", comment: "Picture the double-O barrels as Bond fires.", yt: "https://www.youtube.com/watch?v=6kw1UVovByw" },
+  { num: "01", person: "Mickey Mouse", action: "Waving", object: "White glove", comment: "One ear + head = Mickey waving.", yt: "https://www.youtube.com/watch?v=LfFsXznB2UI" },
+  { num: "02", person: "Batman", action: "Throwing", object: "Batarang", comment: "The 2 curves exactly like the Batarang in flight.", yt: "https://www.youtube.com/watch?v=_PZpmTj1Q8Q" },
+  { num: "03", person: "Donald Duck", action: "Quacking", object: "Sailor hat", comment: "Three fingers + sailor hat as he quacks.", yt: "https://www.youtube.com/watch?v=mxeSkKHjSsI" },
+  { num: "04", person: "Iron Man", action: "Firing", object: "Repulsor beam", comment: "Four fingers + thumb as the repulsor fires.", yt: "https://www.youtube.com/watch?v=8ugaeA-nMTc" },
+  { num: "05", person: "Harry Potter", action: "Casting", object: "Magic wand", comment: "Five-pointed star sparks from the wand.", yt: "https://www.youtube.com/watch?v=l91Km49W9qI" },
+  { num: "06", person: "Spider-Man", action: "Slinging", object: "Web", comment: "Six legs as he slings the web.", yt: "https://www.youtube.com/watch?v=JfVOs4VSpmA" },
+  { num: "07", person: "Cristiano Ronaldo", action: "Kicking", object: "Football", comment: "CR7 kicking the ball.", yt: "https://www.youtube.com/watch?v=yC30rfjXw9g" },
+  { num: "08", person: "Elsa", action: "Freezing", object: "Snowflake", comment: "Two stacked snowballs form the 8 as she freezes.", yt: "https://www.youtube.com/watch?v=TbQm5doF_Uc" },
+  { num: "09", person: "Superman", action: "Lifting", object: "Locomotive", comment: "Bent arm (9) as he lifts the train.", yt: "https://www.youtube.com/watch?v=T6DJcgm3wNY" },
+  { num: "10", person: "Plumber in red cap", action: "Jumping", object: "Gold coin", comment: "Red-capped plumber leaps and snatches the round coin.", yt: "https://www.youtube.com/watch?v=TnGl01FkMMo" },
+  { num: "11", person: "Eleven", action: "Levitating", object: "Waffle", comment: "Eleven floats the waffle — number is in her name.", yt: "https://www.youtube.com/watch?v=b9EkMc79ZSU" },
+  { num: "12", person: "Sonic the Hedgehog", action: "Spinning", object: "Ring", comment: "Spins then dashes through the golden ring.", yt: "https://www.youtube.com/watch?v=szby7ZHLnkA" },
+  { num: "13", person: "Master Chief", action: "Blasting", object: "Plasma rifle", comment: "Stands tall and fires a three-burst shot.", yt: "https://www.youtube.com/watch?v=PyMlV5_HRWk" },
+  { num: "14", person: "Gandalf", action: "Wielding", object: "Staff", comment: "Plants staff and four sparks fly.", yt: "https://www.youtube.com/watch?v=3bReJswiMGM" },
+  { num: "15", person: "Wolverine", action: "Extending", object: "Claws", comment: "One hand shoots out, five claws fully extend.", yt: "https://www.youtube.com/watch?v=Div0iP65aZo" },
+  { num: "16", person: "SpongeBob SquarePants", action: "Flipping", object: "Krabby Patty", comment: "Flips the perfectly square six-sided patty.", yt: "https://www.youtube.com/watch?v=gQPQdFYecDw" },
+  { num: "17", person: "Darth Vader", action: "Choking", object: "Helmet", comment: "Raises one hand while seven-vented helmet glows.", yt: "https://www.youtube.com/watch?v=G0UHmCtnWng" },
+  { num: "18", person: "Wonder Woman", action: "Deflecting", object: "Bracelets", comment: "Crosses arms and bracelets lock into an 8.", yt: "https://www.youtube.com/watch?v=1Q8fG0TtVAY" },
+  { num: "19", person: "The Flash", action: "Sprinting", object: "Lightning bolt", comment: "Runs upright trailing a lightning bolt like a 9.", yt: "https://www.youtube.com/watch?v=9vwaD9cHLNw" },
+  { num: "20", person: "Captain Nemo", action: "Diving", object: "Nautilus submarine", comment: "Picture Nemo diving the Nautilus 20,000 leagues down.", yt: "https://www.youtube.com/watch?v=E8EONmhmCKU" },
+  { num: "21", person: "Adele", action: "Belting", object: "Microphone", comment: "Picture Adele belting into the microphone from 21.", yt: "https://www.youtube.com/watch?v=rYEDA3JcQqw" },
+  { num: "22", person: "Taylor Swift", action: "Twirling", object: "Sequin dress", comment: "Picture her twirling in a sequin dress to “22.”", yt: "https://www.youtube.com/watch?v=AgFeZr5ptV8" },
+  { num: "23", person: "Michael Jordan", action: "Dunking", object: "Basketball", comment: "Picture #23 flying for a dunk.", yt: "https://www.youtube.com/watch?v=NlwUFA5Sric" },
+  { num: "24", person: "Jack Bauer", action: "Defusing", object: "Ticking bomb", comment: "Picture Bauer defusing the ticking bomb as the clock hits 24.", yt: "https://www.youtube.com/watch?v=nUA5h9U-eAY" },
+  { num: "25", person: "Scrooge McDuck", action: "Polishing", object: "Lucky dime", comment: "Picture Scrooge polishing his lucky dime till it shines.", yt: "https://www.youtube.com/watch?v=wJNdCFptI6k" },
+  { num: "26", person: "Big Bird", action: "Spelling", object: "Alphabet chart", comment: "Picture Big Bird spelling down the 26-letter chart.", yt: "https://www.youtube.com/watch?v=qTvhKZHAP8U" },
+  { num: "27", person: "Jimi Hendrix", action: "Shredding", object: "Electric guitar", comment: "Picture Hendrix shredding his electric guitar at 27.", yt: "https://www.youtube.com/watch?v=7_K82x5w6P0" },
+  { num: "28", person: "Neil Armstrong", action: "Landing", object: "Moon flag", comment: "Picture Armstrong planting the flag after landing on the moon.", yt: "https://www.youtube.com/watch?v=t-Sm4kTUGCc" },
+  { num: "29", person: "Kermit the Frog", action: "Leaping", object: "Lily pad", comment: "Picture Kermit leaping pad to pad on 2/29.", yt: "https://www.youtube.com/watch?v=5zaQgbACc1E" }
+];
+
+let state = {
+  mode: "flash",
+  current: null,
+  revealed: false,
+  streak: parseInt(localStorage.getItem("pao-streak") || "0"),
+  score: parseInt(localStorage.getItem("pao-score") || "0"),
+  practiced: parseInt(localStorage.getItem("pao-practiced") || "0"),
+  quizType: "person",
+  quizOptions: [],
+  correctIndex: 0
+};
+
+const app = document.getElementById("app");
+
+function saveStats() {
+  localStorage.setItem("pao-streak", state.streak);
+  localStorage.setItem("pao-score", state.score);
+  localStorage.setItem("pao-practiced", state.practiced);
+  document.getElementById("streak").textContent = state.streak;
+  document.getElementById("score").textContent = state.score;
+  document.getElementById("practiced").textContent = state.practiced;
+}
+
+function randomItem() {
+  return PAO[Math.floor(Math.random() * PAO.length)];
+}
+
+function confetti() {
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.top = "-20px";
+    c.style.width = c.style.height = Math.random() * 8 + 6 + "px";
+    c.style.background = ["#ff6b9d","#4ecdc4","#ffe66d","#ff9f43"][Math.floor(Math.random()*4)];
+    c.style.borderRadius = "50%";
+    c.style.position = "fixed";
+    document.body.appendChild(c);
+    const anim = c.animate([
+      { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+      { transform: `translateY(100vh) rotate(${Math.random()*360}deg)`, opacity: 0 }
+    ], { duration: 1200 + Math.random()*800, easing: "ease-out" });
+    anim.onfinish = () => c.remove();
+  }
+}
+
+function renderFlash() {
+  const item = state.current;
+  app.innerHTML = `
+    <div class="card">
+      <div class="number">${item.num}</div>
+      ${state.revealed ? `
+        <div class="pao-item"><strong>Person:</strong> ${item.person}</div>
+        <div class="pao-item"><strong>Action:</strong> ${item.action}</div>
+        <div class="pao-item"><strong>Object:</strong> ${item.object}</div>
+        <div class="comment">${item.comment}</div>
+        ${item.yt ? `<p><a href="${item.yt}" target="_blank">Watch clip</a></p>` : ""}
+      ` : `<p style="font-size:1.3rem;color:var(--muted)">Recall the Person · Action · Object</p>`}
+      <div class="actions">
+        ${!state.revealed ? `<button class="btn-primary" onclick="reveal()">Reveal</button>` : `
+          <button class="btn-primary" onclick="gotIt()">Got it! 🔥</button>
+          <button class="btn-secondary" onclick="next()">Next</button>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function reveal() {
+  state.revealed = true;
+  renderFlash();
+}
+
+function gotIt() {
+  state.streak++;
+  state.score += 10 + state.streak * 2;
+  state.practiced++;
+  saveStats();
+  confetti();
+  setTimeout(next, 600);
+}
+
+function next() {
+  state.current = randomItem();
+  state.revealed = false;
+  if (state.mode === "flash") renderFlash();
+  else if (state.mode === "quiz") startQuiz();
+  else if (state.mode === "scene") renderScene();
+}
+
+function startQuiz() {
+  state.current = randomItem();
+  const types = ["person", "action", "object"];
+  state.quizType = types[Math.floor(Math.random() * types.length)];
+  const correct = state.current[state.quizType];
+  
+  const options = new Set([correct]);
+  while (options.size < 4) {
+    options.add(PAO[Math.floor(Math.random()*PAO.length)][state.quizType]);
+  }
+  state.quizOptions = [...options].sort(() => Math.random() - 0.5);
+  state.correctIndex = state.quizOptions.indexOf(correct);
+  
+  const label = state.quizType.charAt(0).toUpperCase() + state.quizType.slice(1);
+  app.innerHTML = `
+    <div class="card">
+      <div class="number">${state.current.num}</div>
+      <p>What is the <strong>${label}</strong>?</p>
+      <div class="choices">
+        ${state.quizOptions.map((opt, i) => `<div class="choice" onclick="checkQuiz(${i})">${opt}</div>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function checkQuiz(i) {
+  const choices = document.querySelectorAll(".choice");
+  choices.forEach(c => c.style.pointerEvents = "none");
+  if (i === state.correctIndex) {
+    choices[i].classList.add("correct");
+    state.streak++;
+    state.score += 15 + state.streak * 3;
+    state.practiced++;
+    saveStats();
+    confetti();
+  } else {
+    choices[i].classList.add("wrong");
+    choices[state.correctIndex].classList.add("correct");
+    state.streak = 0;
+    saveStats();
+  }
+  setTimeout(() => startQuiz(), 900);
+}
+
+function renderScene() {
+  const a = randomItem();
+  const b = randomItem();
+  app.innerHTML = `
+    <div class="card">
+      <h2>Scene Builder</h2>
+      <p style="font-size:1.2rem">Imagine this vivid scene:</p>
+      <div class="pao-item"><strong>${a.num}</strong> → ${a.person} ${a.action.toLowerCase()} a ${a.object}</div>
+      <div style="font-size:2rem;margin:12px 0">then</div>
+      <div class="pao-item"><strong>${b.num}</strong> → ${b.person} ${b.action.toLowerCase()} a ${b.object}</div>
+      <div class="comment">Make it wild, colorful, and exaggerated in your mind!</div>
+      <div class="actions">
+        <button class="btn-primary" onclick="next()">New Scene</button>
+        <button class="btn-secondary" onclick="gotIt()">I visualized it!</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderList() {
+  app.innerHTML = `
+    <div class="card" style="text-align:left;max-width:640px">
+      <h2>Your PAO List (00–29)</h2>
+      ${PAO.map(item => `
+        <div style="margin:12px 0;padding:10px;background:#252540;border-radius:10px">
+          <strong style="color:var(--accent3);font-size:1.3rem">${item.num}</strong>
+          <div>${item.person} · ${item.action} · ${item.object}</div>
+          <div class="comment">${item.comment}</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll(".modes button").forEach(b => b.classList.remove("active"));
+  document.querySelector(`[data-mode="${mode}"]`).classList.add("active");
+  if (mode === "flash") { next(); }
+  else if (mode === "quiz") startQuiz();
+  else if (mode === "scene") renderScene();
+  else renderList();
+}
+
+document.querySelectorAll(".modes button").forEach(btn => {
+  btn.onclick = () => setMode(btn.dataset.mode);
+});
+
+saveStats();
+next();
+</script>
+</body>
+</html>
