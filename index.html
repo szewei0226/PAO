@@ -158,13 +158,21 @@
   </div>
 </div>
 
+<div class="modes">
+  <button class="active" data-mode="flash">Flashcards</button>
+  <button data-mode="quiz">Quick Quiz</button>
+  <button data-mode="scene">Scene Builder</button>
+  <button data-mode="list">My List</button>
+  <button data-mode="stats">Stats</button>
+</div>
+
 <main id="app"></main>
 
 <footer>
   Built for your PAO list · Hosted on GitHub Pages · Data stays in your browser
 </footer>
 
-<script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 const PAO = [
   { num: "00", person: "James Bond", action: "Shooting", object: "Pistol", comment: "Picture the double-O barrels as Bond fires.", yt: "https://www.youtube.com/watch?v=6kw1UVovByw", media: "PAO/00.mp4", type: "video" },
   { num: "01", person: "Mickey Mouse", action: "Waving", object: "White glove", comment: "One ear + head = Mickey waving.", yt: "https://www.youtube.com/watch?v=LfFsXznB2UI", media: "PAO/01.mp4", type: "video" },
@@ -279,8 +287,16 @@ let state = {
   quizOptions: [],
   correctIndex: 0,
   rangeFrom: 0,
-  rangeTo: 99
+  rangeTo: 99,
+  attempts: JSON.parse(localStorage.getItem("pao-attempts") || "{}")
 };
+
+function recordAttempt(num, correct) {
+  if (!state.attempts[num]) state.attempts[num] = { correct: 0, wrong: 0 };
+  if (correct) state.attempts[num].correct++;
+  else state.attempts[num].wrong++;
+  localStorage.setItem("pao-attempts", JSON.stringify(state.attempts));
+}
 
 const app = document.getElementById("app");
 
@@ -365,6 +381,7 @@ function gotIt() {
   state.streak++;
   state.score += 10 + state.streak * 2;
   state.practiced++;
+  if (state.current) recordAttempt(state.current.num, true);
   saveStats();
   confetti();
   setTimeout(next, 600);
@@ -412,12 +429,14 @@ function checkQuiz(i) {
     state.streak++;
     state.score += 15 + state.streak * 3;
     state.practiced++;
+    if (state.current) recordAttempt(state.current.num, true);
     saveStats();
     confetti();
   } else {
     choices[i].classList.add("wrong");
     choices[state.correctIndex].classList.add("correct");
     state.streak = 0;
+    if (state.current) recordAttempt(state.current.num, false);
     saveStats();
   }
   setTimeout(() => startQuiz(), 900);
@@ -466,7 +485,54 @@ function setMode(mode) {
   if (mode === "flash") { next(); }
   else if (mode === "quiz") startQuiz();
   else if (mode === "scene") renderScene();
-  else renderList();
+  else if (mode === "list") renderList();
+  else if (mode === "stats") renderStats();
+}
+
+function renderStats() {
+  const filtered = getFilteredPAO();
+  const labels = [];
+  const accuracy = [];
+  const attempts = [];
+  filtered.forEach(item => {
+    const a = state.attempts[item.num] || { correct: 0, wrong: 0 };
+    const total = a.correct + a.wrong;
+    labels.push(item.num);
+    accuracy.push(total ? Math.round(a.correct / total * 100) : 0);
+    attempts.push(total);
+  });
+
+  app.innerHTML = `
+    <div class="card" style="max-width:720px">
+      <h2>Your Progress</h2>
+      <p>Total practiced: ${state.practiced} · Score: ${state.score} · Best streak: ${state.streak}</p>
+      <canvas id="statsChart" height="200"></canvas>
+      <p style="color:var(--muted);margin-top:12px">Accuracy % for the selected range (only numbers you've practiced)</p>
+    </div>
+  `;
+
+  const ctx = document.getElementById("statsChart").getContext("2d");
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Accuracy %",
+        data: accuracy,
+        backgroundColor: "rgba(78, 205, 196, 0.7)",
+        borderColor: "#4ecdc4",
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { color: "#a0a0b0" }, grid: { color: "#333" } },
+        x: { ticks: { color: "#a0a0b0", maxRotation: 0 }, grid: { display: false } }
+      }
+    }
+  });
 }
 
 function setRange(from, to) {
@@ -479,8 +545,13 @@ function setRange(from, to) {
   if (state.mode === "flash") next();
   else if (state.mode === "quiz") startQuiz();
   else if (state.mode === "scene") renderScene();
-  else renderList();
+  else if (state.mode === "list") renderList();
+  else if (state.mode === "stats") renderStats();
 }
+
+document.querySelectorAll(".modes button").forEach(btn => {
+  btn.onclick = () => setMode(btn.dataset.mode);
+});
 
 document.querySelectorAll(".range-btn").forEach(btn => {
   btn.onclick = () => {
