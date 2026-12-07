@@ -136,7 +136,7 @@
 
 <header>
   <h1>PAO Memory Playground</h1>
-  <p>Train your 00–29 list — make it stick!</p>
+  <p>Train your 00–99 list — make it stick!</p>
   <div class="stats">
     <div class="stat">Streak: <span id="streak">0</span> 🔥</div>
     <div class="stat">Score: <span id="score">0</span></div>
@@ -144,11 +144,18 @@
   </div>
 </header>
 
-<div class="modes">
-  <button class="active" data-mode="flash">Flashcards</button>
-  <button data-mode="quiz">Quick Quiz</button>
-  <button data-mode="scene">Scene Builder</button>
-  <button data-mode="list">My List</button>
+<div class="range-selector" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">
+  <span style="color:var(--muted)">Train range:</span>
+  <button class="range-btn active" data-from="0" data-to="99">All (00-99)</button>
+  <button class="range-btn" data-from="0" data-to="29">00-29</button>
+  <button class="range-btn" data-from="30" data-to="59">30-59</button>
+  <button class="range-btn" data-from="60" data-to="99">60-99</button>
+  <div style="display:flex;gap:4px;align-items:center">
+    <input type="number" id="rangeFrom" min="0" max="99" value="0" style="width:60px;padding:6px;border-radius:8px;border:none;background:#252540;color:white;text-align:center">
+    <span>–</span>
+    <input type="number" id="rangeTo" min="0" max="99" value="99" style="width:60px;padding:6px;border-radius:8px;border:none;background:#252540;color:white;text-align:center">
+    <button id="applyCustom" style="padding:6px 12px">Custom</button>
+  </div>
 </div>
 
 <main id="app"></main>
@@ -169,7 +176,7 @@ const PAO = [
   { num: "07", person: "Cristiano Ronaldo", action: "Kicking", object: "Football", comment: "CR7 kicking the ball.", yt: "https://www.youtube.com/watch?v=yC30rfjXw9g", media: "PAO/07.mp4", type: "video" },
   { num: "08", person: "Elsa", action: "Freezing", object: "Snowflake", comment: "Two stacked snowballs form the 8 as she freezes.", yt: "https://www.youtube.com/watch?v=TbQm5doF_Uc", media: "PAO/08.mp4", type: "video" },
   { num: "09", person: "Superman", action: "Lifting", object: "Locomotive", comment: "Bent arm (9) as he lifts the train.", yt: "https://www.youtube.com/watch?v=T6DJcgm3wNY", media: "PAO/09.mp4", type: "video" },
-  { num: "10", person: "Plumber in red cap", action: "Jumping", object: "Gold coin", comment: "Red-capped plumber leaps and snatches the round coin.", yt: "https://www.youtube.com/watch?v=TnGl01FkMMo", media: "PAO/10.png", type: "image" },
+  { num: "10", person: "Super Mario", action: "Jumping", object: "Gold coin", comment: "Red-capped plumber leaps and snatches the round coin.", yt: "https://www.youtube.com/watch?v=TnGl01FkMMo", media: "PAO/10.png", type: "image" },
   { num: "11", person: "Eleven", action: "Levitating", object: "Waffle", comment: "Eleven floats the waffle — number is in her name.", yt: "https://www.youtube.com/watch?v=b9EkMc79ZSU", media: "PAO/11.mp4", type: "video" },
   { num: "12", person: "Sonic the Hedgehog", action: "Spinning", object: "Ring", comment: "Spins then dashes through the golden ring.", yt: "https://www.youtube.com/watch?v=szby7ZHLnkA", media: "PAO/12.mp4", type: "video" },
   { num: "13", person: "Master Chief", action: "Blasting", object: "Plasma rifle", comment: "Stands tall and fires a three-burst shot.", yt: "https://www.youtube.com/watch?v=PyMlV5_HRWk", media: "PAO/13.mp4", type: "video" },
@@ -188,7 +195,77 @@ const PAO = [
   { num: "26", person: "Big Bird", action: "Spelling", object: "Alphabet chart", comment: "Picture Big Bird spelling down the 26-letter chart.", yt: "https://www.youtube.com/watch?v=qTvhKZHAP8U", media: "PAO/26.jpg", type: "image" },
   { num: "27", person: "Jimi Hendrix", action: "Shredding", object: "Electric guitar", comment: "Picture Hendrix shredding his electric guitar at 27.", yt: "https://www.youtube.com/watch?v=7_K82x5w6P0", media: "PAO/27.jpg", type: "image" },
   { num: "28", person: "Neil Armstrong", action: "Landing", object: "Moon flag", comment: "Picture Armstrong planting the flag after landing on the moon.", yt: "https://www.youtube.com/watch?v=t-Sm4kTUGCc", media: "PAO/28.jpg", type: "image" },
-  { num: "29", person: "Kermit the Frog", action: "Leaping", object: "Lily pad", comment: "Picture Kermit leaping pad to pad on 2/29.", yt: "https://www.youtube.com/watch?v=5zaQgbACc1E", media: "PAO/29.jpg", type: "image" }
+  { num: "29", person: "Kermit the Frog", action: "Leaping", object: "Lily pad", comment: "Picture Kermit leaping pad to pad on 2/29.", yt: "https://www.youtube.com/watch?v=5zaQgbACc1E", media: "PAO/29.jpg", type: "image" },
+  { num: "30", person: "Sherlock Holmes", action: "Examining", object: "Magnifying glass", comment: "Holmes peers through the glass at the clue that forms the 0.", yt: "https://www.youtube.com/watch?v=xK7S9mrFWL4" },
+  { num: "31", person: "Albert Einstein", action: "Calculating", object: "Chalkboard equation", comment: "Einstein writes the equation that unlocks 31.", yt: "https://www.youtube.com/watch?v=KyjQJBDD5V4" },
+  { num: "32", person: "Charlie Chaplin", action: "Waddling", object: "Bowler hat", comment: "The Little Tramp tips his hat and waddles past.", yt: "https://www.youtube.com/watch?v=GLeDdzGUTq0" },
+  { num: "33", person: "Jesus", action: "Healing", object: "Wooden cross", comment: "Picture the cross and the healing miracle at 33.", yt: "https://www.youtube.com/watch?v=f7DH5PQJNes" },
+  { num: "34", person: "Elvis Presley", action: "Swiveling", object: "Microphone stand", comment: "The King swivels and the mic stand traces 34.", yt: "https://www.youtube.com/watch?v=gj0Rz-uP4Mk" },
+  { num: "35", person: "Muhammad Ali", action: "Boxing", object: "Boxing gloves", comment: "Ali throws 35 punches with the gloves.", yt: "https://www.youtube.com/watch?v=hgkyvuteji0" },
+  { num: "36", person: "Napoleon Bonaparte", action: "Pointing", object: "Bicorne hat", comment: "Napoleon points with the hat that forms the 3 and 6.", yt: "https://www.youtube.com/watch?v=7iGPjO2_DiI" },
+  { num: "37", person: "Frida Kahlo", action: "Painting", object: "Self-portrait", comment: "Frida paints the self-portrait that mirrors 37.", yt: "https://www.youtube.com/watch?v=n8gFzByP2wE" },
+  { num: "38", person: "Cleopatra", action: "Holding", object: "Asp (snake)", comment: "Cleopatra holds the asp that coils into an 8.", yt: "https://www.youtube.com/watch?v=Y6EhRwn4zkc" },
+  { num: "39", person: "Marilyn Monroe", action: "Posing", object: "White dress", comment: "Marilyn poses as the dress billows into a 9.", yt: "https://www.youtube.com/watch?v=j5ZY37CpxD8" },
+  { num: "40", person: "John Lennon", action: "Singing", object: "Round spectacles", comment: "Lennon sings with his round spectacles glinting like two zeros.", yt: "https://www.youtube.com/watch?v=Drj-TS6KKkQ" },
+  { num: "41", person: "Wolfgang Amadeus Mozart", action: "Conducting", object: "Baton", comment: "Mozart conducts the Jupiter symphony with a flick of his baton.", yt: "https://www.youtube.com/watch?v=G6hVlTa7v3c" },
+  { num: "42", person: "Jackie Robinson", action: "Stealing", object: "Home plate", comment: "#42 slides in and steals home plate.", yt: "https://www.youtube.com/watch?v=-VE0-ynbg4A" },
+  { num: "43", person: "John F. Kennedy", action: "Orating", object: "Lectern", comment: "Kennedy orates from the lectern at 43.", yt: "https://www.youtube.com/watch?v=iynPkBEE0wE" },
+  { num: "44", person: "Lewis Hamilton", action: "Racing", object: "Formula One car", comment: "Hamilton races the #44 Formula One car round Marina Bay.", yt: "https://www.youtube.com/watch?v=A20B9rj0U8k" },
+  { num: "45", person: "Freddie Mercury", action: "Strutting", object: "Royal crown", comment: "Freddie struts on stage in a royal crown at 45.", yt: "https://www.youtube.com/watch?v=diy_J6o0qgQ" },
+  { num: "46", person: "Valentino Rossi", action: "Cornering", object: "Motorcycle", comment: "Rossi leans his #46 motorcycle deep into the corner.", yt: "https://www.youtube.com/watch?v=wFjmEXcPVz0" },
+  { num: "47", person: "Keanu Reeves", action: "Slashing", object: "Katana", comment: "Keanu slashes his katana alongside the 47 ronin.", yt: "https://www.youtube.com/watch?v=IY3fOHPjpPQ" },
+  { num: "48", person: "Johann Sebastian Bach", action: "Composing", object: "Pipe organ", comment: "Bach composes all 48 fugues at the pipe organ.", yt: "https://www.youtube.com/watch?v=TvyLebqTtW4" },
+  { num: "49", person: "Sachin Tendulkar", action: "Batting", object: "Wicket stumps", comment: "Sachin bats in front of the stumps, raising his bat for century 49.", yt: "https://www.youtube.com/watch?v=6NzaRhNWjLc" },
+  { num: "50", person: "Charles Darwin", action: "Riding", object: "Galápagos tortoise", comment: "Darwin rides a Galápagos tortoise to his 50th birthday.", yt: "https://www.youtube.com/watch?v=-NFfSLlCawE" },
+  { num: "51", person: "E.T. the Extra-Terrestrial", action: "Phoning", object: "Bicycle", comment: "E.T. phones home from a bicycle flying over Area 51.", yt: "https://www.youtube.com/watch?v=DSx8Jobx-Gs" },
+  { num: "52", person: "Harry Houdini", action: "Escaping", object: "Straitjacket", comment: "Houdini wriggles free of a straitjacket at 52.", yt: "https://www.youtube.com/watch?v=XMuh-l-Eqfs" },
+  { num: "53", person: "Herbie", action: "Honking", object: "Racing stripes", comment: "Herbie honks, racing stripes and #53 flashing past.", yt: "https://www.youtube.com/watch?v=gn3gK27HIsw" },
+  { num: "54", person: "Babe Ruth", action: "Swinging", object: "Baseball bat", comment: "The Babe swings his bat for home run 54.", yt: "https://www.youtube.com/watch?v=bXLzWVdtLns" },
+  { num: "55", person: "Julius Caesar", action: "Crossing", object: "Laurel wreath", comment: "Caesar crosses the Rubicon wearing his laurel wreath.", yt: "https://www.youtube.com/watch?v=ok3iRZHCFUs" },
+  { num: "56", person: "Abraham Lincoln", action: "Splitting", object: "Log", comment: "Honest Abe splits a log with one swing.", yt: "https://www.youtube.com/watch?v=L80_q2tPveo" },
+  { num: "57", person: "Laika", action: "Orbiting", object: "Sputnik capsule", comment: "Laika orbits Earth peering from her Sputnik capsule.", yt: "https://www.youtube.com/watch?v=AScMTzoDCrk" },
+  { num: "58", person: "Andy Warhol", action: "Printing", object: "Soup can", comment: "Warhol screen-prints a giant soup can.", yt: "https://www.youtube.com/watch?v=KRPbWqTaIjw" },
+  { num: "59", person: "Barbie", action: "Driving", object: "Pink convertible", comment: "Barbie drives her pink convertible out of 1959.", yt: "https://www.youtube.com/watch?v=yzqCSyRtryc" },
+  { num: "60", person: "Theodore Roosevelt", action: "Charging", object: "Teddy bear", comment: "Teddy Roosevelt charges uphill hugging a teddy bear.", yt: "https://www.youtube.com/watch?v=lUrOTRzNT4M" },
+  { num: "61", person: "Bob Dylan", action: "Blowing", object: "Harmonica", comment: "Dylan blows his harmonica down Highway 61.", yt: "https://www.youtube.com/watch?v=wueasc28nO0" },
+  { num: "62", person: "Isaac Newton", action: "Pondering", object: "Falling apple", comment: "Newton ponders as an apple bonks his head.", yt: "https://www.youtube.com/watch?v=PCxP24qj2UQ" },
+  { num: "63", person: "Audrey Hepburn", action: "Sipping", object: "Croissant", comment: "Audrey sips coffee with a croissant outside Tiffany’s.", yt: "https://www.youtube.com/watch?v=WOlOl_h-rPw" },
+  { num: "64", person: "Paul McCartney", action: "Plucking", object: "Höfner bass", comment: "Paul plucks his Höfner bass singing “When I’m Sixty-Four.”", yt: "https://www.youtube.com/watch?v=7uOIQxmaYmw" },
+  { num: "65", person: "Walt Disney", action: "Animating", object: "Film reel", comment: "Walt animates a cartoon spooling off a film reel.", yt: "https://www.youtube.com/watch?v=bAtMP73ok78" },
+  { num: "66", person: "Marie Curie", action: "Measuring", object: "Radium vial", comment: "Curie measures a glowing radium vial.", yt: "https://www.youtube.com/watch?v=w6JFRi0Qm_s" },
+  { num: "67", person: "Leonardo da Vinci", action: "Sketching", object: "Flying machine", comment: "Leonardo sketches a flying machine that lifts off the page.", yt: "https://www.youtube.com/watch?v=XjcJG0YQSds" },
+  { num: "68", person: "Don Quixote", action: "Jousting", object: "Windmill", comment: "Don Quixote jousts at a spinning windmill.", yt: "https://www.youtube.com/watch?v=dDUPu6tMWHY" },
+  { num: "69", person: "Louis Armstrong", action: "Trumpeting", object: "Trumpet", comment: "Satchmo trumpets with puffed-out cheeks.", yt: "https://www.youtube.com/watch?v=sIILBeUrYLk" },
+  { num: "70", person: "Hans Christian Andersen", action: "Storytelling", object: "Ugly duckling", comment: "Andersen tells stories with the ugly duckling on his lap.", yt: "https://www.youtube.com/watch?v=MxZvMePNPps" },
+  { num: "71", person: "Johnny Cash", action: "Stomping", object: "Cowboy boots", comment: "The Man in Black stomps his cowboy boots to the beat.", yt: "https://www.youtube.com/watch?v=Q2RJ_D4s8GE" },
+  { num: "72", person: "Louis XIV", action: "Dancing", object: "Sunburst mask", comment: "The Sun King dances in a golden sunburst mask.", yt: "https://www.youtube.com/watch?v=W5Njjd6R6d0" },
+  { num: "73", person: "Sheldon Cooper", action: "Knocking", object: "Couch cushion", comment: "Sheldon knocks three times, then claims his couch cushion.", yt: "https://www.youtube.com/watch?v=z2ewr3nQUW8" },
+  { num: "74", person: "Mark Twain", action: "Piloting", object: "Paddle steamer", comment: "Twain pilots a paddle steamer down the Mississippi.", yt: "https://www.youtube.com/watch?v=am9eUaTPAPo" },
+  { num: "75", person: "Alexander Graham Bell", action: "Ringing", object: "Telephone", comment: "Bell rings the very first telephone.", yt: "https://www.youtube.com/watch?v=DLDS7Y_CTqw" },
+  { num: "76", person: "Stephen Hawking", action: "Theorizing", object: "Black hole", comment: "Hawking theorizes beside a swirling black hole.", yt: "https://www.youtube.com/watch?v=lr6XbwSOBxM" },
+  { num: "77", person: "Galileo Galilei", action: "Stargazing", object: "Telescope", comment: "Galileo stargazes through his telescope at Jupiter’s moons.", yt: "https://www.youtube.com/watch?v=2J0-ZbbrD6U" },
+  { num: "78", person: "Mahatma Gandhi", action: "Marching", object: "Handful of salt", comment: "Gandhi marches to the sea and raises a handful of salt.", yt: "https://www.youtube.com/watch?v=9nAUxQ8X3GQ" },
+  { num: "79", person: "Ella Fitzgerald", action: "Scatting", object: "Vinyl record", comment: "Ella scats as a vinyl record spins.", yt: "https://www.youtube.com/watch?v=tjjrQ6iVRVo" },
+  { num: "80", person: "Phileas Fogg", action: "Ballooning", object: "Hot-air balloon", comment: "Fogg balloons around the globe in 80 days.", yt: "https://www.youtube.com/watch?v=MxZKoBkXrx0" },
+  { num: "81", person: "J. R. R. Tolkien", action: "Inking", object: "Dragon map", comment: "Tolkien inks a dragon onto his map of Middle-earth.", yt: "https://www.youtube.com/watch?v=seB18W0QZr0" },
+  { num: "82", person: "Pelé", action: "Juggling", object: "World Cup trophy", comment: "Pelé juggles beside the World Cup trophy.", yt: "https://www.youtube.com/watch?v=VKsO0zvj3u0" },
+  { num: "83", person: "Henry Ford", action: "Assembling", object: "Model T", comment: "Ford assembles a Model T on the moving line.", yt: "https://www.youtube.com/watch?v=wupQUvrmQjA" },
+  { num: "84", person: "Thomas Edison", action: "Inventing", object: "Light bulb", comment: "Edison invents and a light bulb flicks on above him.", yt: "https://www.youtube.com/watch?v=HQ2RJC1a8T0" },
+  { num: "85", person: "Agatha Christie", action: "Typing", object: "Typewriter", comment: "Christie types a murder mystery on her typewriter.", yt: "https://www.youtube.com/watch?v=eaQ7oqrbVIE" },
+  { num: "86", person: "Nikola Tesla", action: "Zapping", object: "Tesla coil", comment: "Tesla zaps lightning from his Tesla coil.", yt: "https://www.youtube.com/watch?v=xP76q3quHb0" },
+  { num: "87", person: "Dr. Seuss", action: "Rhyming", object: "Green eggs and ham", comment: "Dr. Seuss rhymes over a plate of green eggs and ham.", yt: "https://www.youtube.com/watch?v=LtYQKiAiM2c" },
+  { num: "88", person: "Doc Brown", action: "Time-travelling", object: "DeLorean", comment: "Doc Brown floors the DeLorean to 88 mph.", yt: "https://www.youtube.com/watch?v=jCHlBAtqv_E" },
+  { num: "89", person: "Ariel", action: "Combing", object: "Dinglehopper fork", comment: "Ariel combs her red hair with a dinglehopper fork.", yt: "https://www.youtube.com/watch?v=Oz0H4UHd2J4" },
+  { num: "90", person: "Florence Nightingale", action: "Nursing", object: "Lantern", comment: "The Lady with the Lamp nurses by lantern light.", yt: "https://www.youtube.com/watch?v=B94Zf4Vye3Y" },
+  { num: "91", person: "Pablo Picasso", action: "Doodling", object: "Striped shirt", comment: "Picasso doodles in his striped shirt.", yt: "https://www.youtube.com/watch?v=dTmReo4_vQE" },
+  { num: "92", person: "Aladdin", action: "Rubbing", object: "Genie lamp", comment: "Aladdin rubs the genie lamp and the genie bursts out.", yt: "https://www.youtube.com/watch?v=eTjHiQKJUDY" },
+  { num: "93", person: "Jack Skellington", action: "Spooking", object: "Pumpkin", comment: "Jack Skellington spooks a crowd from a giant pumpkin.", yt: "https://www.youtube.com/watch?v=wr6N_hZyBCk" },
+  { num: "94", person: "Simba", action: "Roaring", object: "Pride Rock", comment: "Simba roars from the top of Pride Rock.", yt: "https://www.youtube.com/watch?v=lFzVJEksoDY" },
+  { num: "95", person: "Nelson Mandela", action: "Unlocking", object: "Prison key", comment: "Mandela unlocks his cell with a giant prison key.", yt: "https://www.youtube.com/watch?v=PyfOrbO0xf4" },
+  { num: "96", person: "Queen Elizabeth II", action: "Strolling", object: "Corgi", comment: "The Queen strolls with a corgi at her heels.", yt: "https://www.youtube.com/watch?v=HFxlSVVcNXk" },
+  { num: "97", person: "Hercules", action: "Wrestling", object: "Hydra", comment: "Hercules wrestles the many-headed Hydra.", yt: "https://www.youtube.com/watch?v=vlblxDGoGwo" },
+  { num: "98", person: "Mulan", action: "Galloping", object: "War horse", comment: "Mulan gallops into battle on her war horse.", yt: "https://www.youtube.com/watch?v=HKH7_n425Ss" },
+  { num: "99", person: "Wayne Gretzky", action: "Skating", object: "Hockey stick", comment: "The Great One skates in with his hockey stick raised.", yt: "https://www.youtube.com/watch?v=tlY7sL8qP8U" }
 ];
 
 let state = {
@@ -200,7 +277,9 @@ let state = {
   practiced: parseInt(localStorage.getItem("pao-practiced") || "0"),
   quizType: "person",
   quizOptions: [],
-  correctIndex: 0
+  correctIndex: 0,
+  rangeFrom: 0,
+  rangeTo: 99
 };
 
 const app = document.getElementById("app");
@@ -214,8 +293,17 @@ function saveStats() {
   document.getElementById("practiced").textContent = state.practiced;
 }
 
+function getFilteredPAO() {
+  return PAO.filter(item => {
+    const n = parseInt(item.num);
+    return n >= state.rangeFrom && n <= state.rangeTo;
+  });
+}
+
 function randomItem() {
-  return PAO[Math.floor(Math.random() * PAO.length)];
+  const filtered = getFilteredPAO();
+  if (filtered.length === 0) return PAO[0];
+  return filtered[Math.floor(Math.random() * filtered.length)];
 }
 
 function confetti() {
@@ -242,9 +330,9 @@ function renderFlash() {
   let mediaHtml = "";
   if (item.media) {
     if (item.type === "video") {
-      mediaHtml = `<video controls playsinline style="width:100%;max-height:280px;border-radius:12px;margin:10px 0;background:#000" src="${item.media}"></video>`;
+      mediaHtml = `<video controls playsinline preload="metadata" style="width:100%;max-height:280px;border-radius:12px;margin:10px 0;background:#000" src="${item.media}" onerror="this.outerHTML='<p style=\\'color:#ff6b9d\\'>Media not found: ${item.media}<br>Make sure the PAO/ folder is uploaded next to index.html</p>'"></video>`;
     } else {
-      mediaHtml = `<img src="${item.media}" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:10px 0;background:#000" alt="${item.person}">`;
+      mediaHtml = `<img src="${item.media}" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:10px 0;background:#000" alt="${item.person}" onerror="this.outerHTML='<p style=\\'color:#ff6b9d\\'>Image not found: ${item.media}<br>Make sure the PAO/ folder is uploaded next to index.html</p>'">`;
     }
   }
   app.innerHTML = `
@@ -297,8 +385,9 @@ function startQuiz() {
   const correct = state.current[state.quizType];
   
   const options = new Set([correct]);
-  while (options.size < 4) {
-    options.add(PAO[Math.floor(Math.random()*PAO.length)][state.quizType]);
+  const filtered = getFilteredPAO();
+  while (options.size < 4 && options.size < filtered.length) {
+    options.add(filtered[Math.floor(Math.random()*filtered.length)][state.quizType]);
   }
   state.quizOptions = [...options].sort(() => Math.random() - 0.5);
   state.correctIndex = state.quizOptions.indexOf(correct);
@@ -354,10 +443,11 @@ function renderScene() {
 }
 
 function renderList() {
+  const filtered = getFilteredPAO();
   app.innerHTML = `
     <div class="card" style="text-align:left;max-width:640px">
-      <h2>Your PAO List (00–29)</h2>
-      ${PAO.map(item => `
+      <h2>Your PAO List (${String(state.rangeFrom).padStart(2,"0")}–${String(state.rangeTo).padStart(2,"0")})</h2>
+      ${filtered.map(item => `
         <div style="margin:12px 0;padding:10px;background:#252540;border-radius:10px">
           <strong style="color:var(--accent3);font-size:1.3rem">${item.num}</strong>
           ${item.media ? (item.type === "video" ? `<video controls playsinline muted style="width:100%;max-height:160px;border-radius:8px;margin:8px 0" src="${item.media}"></video>` : `<img src="${item.media}" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin:8px 0" alt="">`) : ""}
@@ -379,9 +469,33 @@ function setMode(mode) {
   else renderList();
 }
 
-document.querySelectorAll(".modes button").forEach(btn => {
-  btn.onclick = () => setMode(btn.dataset.mode);
+function setRange(from, to) {
+  state.rangeFrom = Math.max(0, Math.min(99, from));
+  state.rangeTo = Math.max(state.rangeFrom, Math.min(99, to));
+  document.getElementById("rangeFrom").value = state.rangeFrom;
+  document.getElementById("rangeTo").value = state.rangeTo;
+  document.querySelectorAll(".range-btn").forEach(b => b.classList.remove("active"));
+  // Refresh current mode
+  if (state.mode === "flash") next();
+  else if (state.mode === "quiz") startQuiz();
+  else if (state.mode === "scene") renderScene();
+  else renderList();
+}
+
+document.querySelectorAll(".range-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".range-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    setRange(parseInt(btn.dataset.from), parseInt(btn.dataset.to));
+  };
 });
+
+document.getElementById("applyCustom").onclick = () => {
+  const from = parseInt(document.getElementById("rangeFrom").value) || 0;
+  const to = parseInt(document.getElementById("rangeTo").value) || 99;
+  document.querySelectorAll(".range-btn").forEach(b => b.classList.remove("active"));
+  setRange(from, to);
+};
 
 saveStats();
 next();

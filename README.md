@@ -2,7 +2,7 @@
 
 A playful web app to practice and retain your Person-Action-Object (PAO) memory system.
 
-Currently loaded with your **00–29** list + attached images & videos.
+Currently loaded with your full **00–99** list + media for 00–29.
 
 ## Features
 - Flashcard mode (recall then reveal with image/video)
