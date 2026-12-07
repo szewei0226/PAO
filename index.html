@@ -397,6 +397,7 @@ function next() {
 }
 
 function startQuiz() {
+  if (state.quizTimer) clearTimeout(state.quizTimer);
   state.current = randomItem();
   const types = ["person", "action", "object"];
   state.quizType = types[Math.floor(Math.random() * types.length)];
@@ -418,14 +419,36 @@ function startQuiz() {
       <div class="choices">
         ${state.quizOptions.map((opt, i) => `<div class="choice" onclick="checkQuiz(${i})">${opt}</div>`).join("")}
       </div>
+      <div id="timer" style="margin-top:12px;color:var(--accent3);font-weight:600">3s</div>
     </div>
   `;
+
+  let timeLeft = 3;
+  const timerEl = document.getElementById("timer");
+  const countdown = setInterval(() => {
+    timeLeft--;
+    if (timerEl) timerEl.textContent = timeLeft + "s";
+    if (timeLeft <= 0) clearInterval(countdown);
+  }, 1000);
+
+  state.quizTimer = setTimeout(() => {
+    clearInterval(countdown);
+    if (state.mode === "quiz" && document.querySelector(".choice")) {
+      checkQuiz(-1); // timeout = wrong
+    }
+  }, 3000);
 }
 
 function checkQuiz(i) {
+  if (state.quizTimer) {
+    clearTimeout(state.quizTimer);
+    state.quizTimer = null;
+  }
   const choices = document.querySelectorAll(".choice");
+  if (!choices.length) return;
   choices.forEach(c => c.style.pointerEvents = "none");
-  if (i === state.correctIndex) {
+  const isTimeout = i === -1;
+  if (!isTimeout && i === state.correctIndex) {
     choices[i].classList.add("correct");
     state.streak++;
     state.score += 15 + state.streak * 3;
@@ -434,7 +457,7 @@ function checkQuiz(i) {
     saveStats();
     confetti();
   } else {
-    choices[i].classList.add("wrong");
+    if (!isTimeout) choices[i].classList.add("wrong");
     choices[state.correctIndex].classList.add("correct");
     state.streak = 0;
     if (state.current) recordAttempt(state.current.num, false);
