@@ -138,8 +138,6 @@
   <h1>PAO Memory Playground</h1>
   <p>Train your 00–99 list — make it stick!</p>
   <div class="stats">
-    <div class="stat">Streak: <span id="streak">0</span> 🔥</div>
-    <div class="stat">Score: <span id="score">0</span></div>
     <div class="stat">Practiced: <span id="practiced">0</span></div>
   </div>
 </header>
@@ -161,7 +159,6 @@
 <div class="modes">
   <button class="active" data-mode="flash">Flashcards</button>
   <button data-mode="quiz">Quick Quiz</button>
-  <button data-mode="scene">Scene Builder</button>
   <button data-mode="list">My List</button>
   <button data-mode="stats">Stats</button>
 </div>
@@ -281,15 +278,16 @@ let state = {
   mode: "flash",
   current: null,
   revealed: false,
-  streak: parseInt(localStorage.getItem("pao-streak") || "0"),
-  score: parseInt(localStorage.getItem("pao-score") || "0"),
+  streak: 0,
+  score: 0,
   practiced: parseInt(localStorage.getItem("pao-practiced") || "0"),
   quizType: "person",
   quizOptions: [],
   correctIndex: 0,
   rangeFrom: 0,
   rangeTo: 99,
-  attempts: JSON.parse(localStorage.getItem("pao-attempts") || "{}")
+  attempts: JSON.parse(localStorage.getItem("pao-attempts") || "{}"),
+  quizStarted: false
 };
 
 function recordAttempt(num, correct) {
@@ -302,11 +300,7 @@ function recordAttempt(num, correct) {
 const app = document.getElementById("app");
 
 function saveStats() {
-  localStorage.setItem("pao-streak", state.streak);
-  localStorage.setItem("pao-score", state.score);
   localStorage.setItem("pao-practiced", state.practiced);
-  document.getElementById("streak").textContent = state.streak;
-  document.getElementById("score").textContent = state.score;
   document.getElementById("practiced").textContent = state.practiced;
 }
 
@@ -379,10 +373,7 @@ function reveal() {
 }
 
 function gotIt() {
-  state.streak++;
-  state.score += 10 + state.streak * 2;
   state.practiced++;
-  if (state.current) recordAttempt(state.current.num, true);
   saveStats();
   confetti();
   setTimeout(next, 600);
@@ -393,18 +384,37 @@ function next() {
   state.revealed = false;
   if (state.mode === "flash") renderFlash();
   else if (state.mode === "quiz") startQuiz();
-  else if (state.mode === "scene") renderScene();
+  else if (state.mode === "list") renderList();
+  else if (state.mode === "stats") renderStats();
 }
 
 function startQuiz() {
+  if (!state.quizStarted) {
+    app.innerHTML = `
+      <div class="card">
+        <h2>Quick Quiz</h2>
+        <p>Answer within 5 seconds. Each number appears at most 100 times.</p>
+        <button class="btn-primary" onclick="state.quizStarted = true; startQuiz()">Start Quiz</button>
+      </div>
+    `;
+    return;
+  }
   if (state.quizTimer) clearTimeout(state.quizTimer);
-  state.current = randomItem();
+  // Filter numbers that have appeared < 100 times
+  const filtered = getFilteredPAO().filter(item => {
+    const a = state.attempts[item.num] || { correct: 0, wrong: 0 };
+    return (a.correct + a.wrong) < 100;
+  });
+  if (filtered.length === 0) {
+    app.innerHTML = `<div class="card"><h2>All numbers reached 100 attempts in this range!</h2><p>Try a different range or reset stats later.</p></div>`;
+    return;
+  }
+  state.current = filtered[Math.floor(Math.random() * filtered.length)];
   const types = ["person", "action", "object"];
   state.quizType = types[Math.floor(Math.random() * types.length)];
   const correct = state.current[state.quizType];
   
   const options = new Set([correct]);
-  const filtered = getFilteredPAO();
   while (options.size < 4 && options.size < filtered.length) {
     options.add(filtered[Math.floor(Math.random()*filtered.length)][state.quizType]);
   }
@@ -419,11 +429,11 @@ function startQuiz() {
       <div class="choices">
         ${state.quizOptions.map((opt, i) => `<div class="choice" onclick="checkQuiz(${i})">${opt}</div>`).join("")}
       </div>
-      <div id="timer" style="margin-top:12px;color:var(--accent3);font-weight:600">3s</div>
+      <div id="timer" style="margin-top:12px;color:var(--accent3);font-weight:600">5s</div>
     </div>
   `;
 
-  let timeLeft = 3;
+  let timeLeft = 5;
   const timerEl = document.getElementById("timer");
   const countdown = setInterval(() => {
     timeLeft--;
@@ -434,9 +444,9 @@ function startQuiz() {
   state.quizTimer = setTimeout(() => {
     clearInterval(countdown);
     if (state.mode === "quiz" && document.querySelector(".choice")) {
-      checkQuiz(-1); // timeout = wrong
+      checkQuiz(-1);
     }
-  }, 3000);
+  }, 5000);
 }
 
 function checkQuiz(i) {
@@ -450,8 +460,6 @@ function checkQuiz(i) {
   const isTimeout = i === -1;
   if (!isTimeout && i === state.correctIndex) {
     choices[i].classList.add("correct");
-    state.streak++;
-    state.score += 15 + state.streak * 3;
     state.practiced++;
     if (state.current) recordAttempt(state.current.num, true);
     saveStats();
@@ -459,7 +467,6 @@ function checkQuiz(i) {
   } else {
     if (!isTimeout) choices[i].classList.add("wrong");
     choices[state.correctIndex].classList.add("correct");
-    state.streak = 0;
     if (state.current) recordAttempt(state.current.num, false);
     saveStats();
   }
@@ -504,11 +511,11 @@ function renderList() {
 
 function setMode(mode) {
   state.mode = mode;
+  if (mode !== "quiz") state.quizStarted = false;
   document.querySelectorAll(".modes button").forEach(b => b.classList.remove("active"));
   document.querySelector(`[data-mode="${mode}"]`).classList.add("active");
   if (mode === "flash") { next(); }
   else if (mode === "quiz") startQuiz();
-  else if (mode === "scene") renderScene();
   else if (mode === "list") renderList();
   else if (mode === "stats") renderStats();
 }
@@ -516,22 +523,22 @@ function setMode(mode) {
 function renderStats() {
   const filtered = getFilteredPAO();
   const labels = [];
-  const accuracy = [];
-  const attempts = [];
+  const correctCounts = [];
+  const attemptCounts = [];
   filtered.forEach(item => {
     const a = state.attempts[item.num] || { correct: 0, wrong: 0 };
     const total = a.correct + a.wrong;
     labels.push(item.num);
-    accuracy.push(total ? Math.round(a.correct / total * 100) : 0);
-    attempts.push(total);
+    correctCounts.push(a.correct);
+    attemptCounts.push(total);
   });
 
   app.innerHTML = `
     <div class="card" style="max-width:720px">
       <h2>Your Progress</h2>
-      <p>Total practiced: ${state.practiced} · Score: ${state.score} · Best streak: ${state.streak}</p>
+      <p>Total practiced: ${state.practiced}</p>
       <canvas id="statsChart" height="200"></canvas>
-      <p style="color:var(--muted);margin-top:12px">Accuracy % for the selected range (only numbers you've practiced)</p>
+      <p style="color:var(--muted);margin-top:12px">Correct counts (bars) for the selected range</p>
     </div>
   `;
 
@@ -540,19 +547,28 @@ function renderStats() {
     type: "bar",
     data: {
       labels: labels,
-      datasets: [{
-        label: "Accuracy %",
-        data: accuracy,
-        backgroundColor: "rgba(78, 205, 196, 0.7)",
-        borderColor: "#4ecdc4",
-        borderWidth: 1
-      }]
+      datasets: [
+        {
+          label: "Correct",
+          data: correctCounts,
+          backgroundColor: "rgba(78, 205, 196, 0.7)",
+          borderColor: "#4ecdc4",
+          borderWidth: 1
+        },
+        {
+          label: "Attempts",
+          data: attemptCounts,
+          backgroundColor: "rgba(255, 107, 157, 0.5)",
+          borderColor: "#ff6b9d",
+          borderWidth: 1
+        }
+      ]
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: false } },
+      plugins: { legend: { display: true } },
       scales: {
-        y: { beginAtZero: true, max: 100, ticks: { color: "#a0a0b0" }, grid: { color: "#333" } },
+        y: { beginAtZero: true, ticks: { color: "#a0a0b0" }, grid: { color: "#333" } },
         x: { ticks: { color: "#a0a0b0", maxRotation: 0 }, grid: { display: false } }
       }
     }
@@ -568,7 +584,6 @@ function setRange(from, to) {
   // Refresh current mode
   if (state.mode === "flash") next();
   else if (state.mode === "quiz") startQuiz();
-  else if (state.mode === "scene") renderScene();
   else if (state.mode === "list") renderList();
   else if (state.mode === "stats") renderStats();
 }
