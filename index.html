@@ -287,7 +287,9 @@ let state = {
   rangeFrom: 0,
   rangeTo: 99,
   attempts: JSON.parse(localStorage.getItem("pao-attempts") || "{}"),
-  quizStarted: false
+  quizStarted: false,
+  quizSessionCount: 0,
+  quizMode: "normal" // normal or weak
 };
 
 function recordAttempt(num, correct) {
@@ -336,16 +338,30 @@ function confetti() {
   }
 }
 
+function getMediaHtml(item, maxHeight = "280px") {
+  const num = item.num;
+  const possible = [
+    { src: `PAO/${num}.mp4`, type: "video" },
+    { src: `PAO/${num}.jpg`, type: "image" },
+    { src: `PAO/${num}.png`, type: "image" },
+    { src: `PAO/${num}.jpeg`, type: "image" },
+    { src: `PAO/${num}.webp`, type: "image" }
+  ];
+  // Prefer the one defined in data if present
+  if (item.media && item.type) {
+    possible.unshift({ src: item.media, type: item.type });
+  }
+  // We'll try the first one; browser onerror will hide if missing
+  const m = possible[0];
+  if (m.type === "video") {
+    return `<video controls playsinline preload="metadata" style="width:100%;max-height:${maxHeight};border-radius:12px;margin:10px 0;background:#000" src="${m.src}" onerror="this.style.display='none'"></video>`;
+  }
+  return `<img src="${m.src}" style="width:100%;max-height:${maxHeight};object-fit:contain;border-radius:12px;margin:10px 0;background:#000" alt="${item.person}" onerror="this.style.display='none'">`;
+}
+
 function renderFlash() {
   const item = state.current;
-  let mediaHtml = "";
-  if (item.media) {
-    if (item.type === "video") {
-      mediaHtml = `<video controls playsinline preload="metadata" style="width:100%;max-height:280px;border-radius:12px;margin:10px 0;background:#000" src="${item.media}" onerror="this.outerHTML='<p style=\\'color:#ff6b9d\\'>Media not found: ${item.media}<br>Make sure the PAO/ folder is uploaded next to index.html</p>'"></video>`;
-    } else {
-      mediaHtml = `<img src="${item.media}" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:10px 0;background:#000" alt="${item.person}" onerror="this.outerHTML='<p style=\\'color:#ff6b9d\\'>Image not found: ${item.media}<br>Make sure the PAO/ folder is uploaded next to index.html</p>'">`;
-    }
-  }
+  const mediaHtml = getMediaHtml(item, "280px");
   app.innerHTML = `
     <div class="card">
       <div class="number">${item.num}</div>
@@ -393,30 +409,58 @@ function startQuiz() {
     app.innerHTML = `
       <div class="card">
         <h2>Quick Quiz</h2>
-        <p>Answer within 5 seconds. Each number appears at most 100 times.</p>
-        <button class="btn-primary" onclick="state.quizStarted = true; startQuiz()">Start Quiz</button>
+        <p>20 questions per session · 5-second limit</p>
+        <button class="btn-primary" style="margin:8px" onclick="state.quizStarted = true; state.quizMode = 'normal'; state.quizSessionCount = 0; startQuiz()">Start Normal Quiz</button>
+        <button class="btn-secondary" style="margin:8px" onclick="state.quizStarted = true; state.quizMode = 'weak'; state.quizSessionCount = 0; startQuiz()">Weakest 10 Quiz</button>
+      </div>
+    `;
+    return;
+  }
+  if (state.quizSessionCount >= 20) {
+    app.innerHTML = `
+      <div class="card">
+        <h2>Session Complete!</h2>
+        <p>You finished 20 questions.</p>
+        <button class="btn-primary" onclick="state.quizStarted = false; startQuiz()">Start New Session</button>
       </div>
     `;
     return;
   }
   if (state.quizTimer) clearTimeout(state.quizTimer);
-  // Filter numbers that have appeared < 100 times
-  const filtered = getFilteredPAO().filter(item => {
+
+  let pool = getFilteredPAO().filter(item => {
     const a = state.attempts[item.num] || { correct: 0, wrong: 0 };
     return (a.correct + a.wrong) < 100;
   });
-  if (filtered.length === 0) {
-    app.innerHTML = `<div class="card"><h2>All numbers reached 100 attempts in this range!</h2><p>Try a different range or reset stats later.</p></div>`;
+
+  if (state.quizMode === "weak") {
+    pool = pool.map(item => {
+      const a = state.attempts[item.num] || { correct: 0, wrong: 0 };
+      const total = a.correct + a.wrong;
+      const acc = total ? a.correct / total : 0;
+      return { ...item, acc, total };
+    }).filter(item => item.total > 0)
+      .sort((a, b) => a.acc - b.acc)
+      .slice(0, 10);
+    if (pool.length === 0) {
+      app.innerHTML = `<div class="card"><h2>Not enough data for Weakest 10</h2><p>Practice more in Normal Quiz first.</p><button class="btn-primary" onclick="state.quizStarted = false; startQuiz()">Back</button></div>`;
+      return;
+    }
+  }
+
+  if (pool.length === 0) {
+    app.innerHTML = `<div class="card"><h2>All numbers reached 100 attempts in this range!</h2></div>`;
     return;
   }
-  state.current = filtered[Math.floor(Math.random() * filtered.length)];
+
+  state.current = pool[Math.floor(Math.random() * pool.length)];
   const types = ["person", "action", "object"];
   state.quizType = types[Math.floor(Math.random() * types.length)];
   const correct = state.current[state.quizType];
   
   const options = new Set([correct]);
-  while (options.size < 4 && options.size < filtered.length) {
-    options.add(filtered[Math.floor(Math.random()*filtered.length)][state.quizType]);
+  while (options.size < 4 && options.size < pool.length) {
+    options.add(pool[Math.floor(Math.random()*pool.length)][state.quizType]);
   }
   state.quizOptions = [...options].sort(() => Math.random() - 0.5);
   state.correctIndex = state.quizOptions.indexOf(correct);
@@ -424,6 +468,7 @@ function startQuiz() {
   const label = state.quizType.charAt(0).toUpperCase() + state.quizType.slice(1);
   app.innerHTML = `
     <div class="card">
+      <div style="font-size:0.9rem;color:var(--muted)">Question ${state.quizSessionCount + 1} / 20</div>
       <div class="number">${state.current.num}</div>
       <p>What is the <strong>${label}</strong>?</p>
       <div class="choices">
@@ -470,7 +515,10 @@ function checkQuiz(i) {
     if (state.current) recordAttempt(state.current.num, false);
     saveStats();
   }
-  setTimeout(() => startQuiz(), 900);
+  setTimeout(() => {
+    state.quizSessionCount++;
+    startQuiz();
+  }, 900);
 }
 
 function renderScene() {
@@ -500,7 +548,7 @@ function renderList() {
       ${filtered.map(item => `
         <div style="margin:12px 0;padding:10px;background:#252540;border-radius:10px">
           <strong style="color:var(--accent3);font-size:1.3rem">${item.num}</strong>
-          ${item.media ? (item.type === "video" ? `<video controls playsinline muted style="width:100%;max-height:160px;border-radius:8px;margin:8px 0" src="${item.media}"></video>` : `<img src="${item.media}" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin:8px 0" alt="">`) : ""}
+          ${getMediaHtml(item, "160px")}
           <div>${item.person} · ${item.action} · ${item.object}</div>
           <div class="comment">${item.comment}</div>
         </div>
@@ -523,22 +571,23 @@ function setMode(mode) {
 function renderStats() {
   const filtered = getFilteredPAO();
   const labels = [];
-  const correctCounts = [];
-  const attemptCounts = [];
+  const accuracyData = [];
+  const tooltipData = [];
   filtered.forEach(item => {
     const a = state.attempts[item.num] || { correct: 0, wrong: 0 };
     const total = a.correct + a.wrong;
+    const acc = total ? Math.round(a.correct / total * 100) : 0;
     labels.push(item.num);
-    correctCounts.push(a.correct);
-    attemptCounts.push(total);
+    accuracyData.push(acc);
+    tooltipData.push({ correct: a.correct, total, acc });
   });
 
   app.innerHTML = `
     <div class="card" style="max-width:720px">
       <h2>Your Progress</h2>
       <p>Total practiced: ${state.practiced}</p>
-      <canvas id="statsChart" height="200"></canvas>
-      <p style="color:var(--muted);margin-top:12px">Correct counts (bars) for the selected range</p>
+      <canvas id="statsChart" height="220"></canvas>
+      <p style="color:var(--muted);margin-top:12px">Bar height = accuracy %. Hover for correct / attempts.</p>
     </div>
   `;
 
@@ -547,28 +596,29 @@ function renderStats() {
     type: "bar",
     data: {
       labels: labels,
-      datasets: [
-        {
-          label: "Correct",
-          data: correctCounts,
-          backgroundColor: "rgba(78, 205, 196, 0.7)",
-          borderColor: "#4ecdc4",
-          borderWidth: 1
-        },
-        {
-          label: "Attempts",
-          data: attemptCounts,
-          backgroundColor: "rgba(255, 107, 157, 0.5)",
-          borderColor: "#ff6b9d",
-          borderWidth: 1
-        }
-      ]
+      datasets: [{
+        label: "Accuracy %",
+        data: accuracyData,
+        backgroundColor: accuracyData.map(a => a >= 80 ? "rgba(46, 204, 113, 0.8)" : a >= 50 ? "rgba(255, 230, 109, 0.8)" : "rgba(255, 107, 157, 0.8)"),
+        borderWidth: 0,
+        borderRadius: 4
+      }]
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: true } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const d = tooltipData[ctx.dataIndex];
+              return `${d.correct} correct / ${d.total} attempts (${d.acc}%)`;
+            }
+          }
+        }
+      },
       scales: {
-        y: { beginAtZero: true, ticks: { color: "#a0a0b0" }, grid: { color: "#333" } },
+        y: { beginAtZero: true, max: 100, title: { display: true, text: "Accuracy %", color: "#a0a0b0" }, ticks: { color: "#a0a0b0" }, grid: { color: "#333" } },
         x: { ticks: { color: "#a0a0b0", maxRotation: 0 }, grid: { display: false } }
       }
     }
